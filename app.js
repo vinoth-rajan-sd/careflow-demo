@@ -5,6 +5,7 @@ const loginError = document.querySelector('#login-error');
 const passwordInput = document.querySelector('#password');
 const passwordToggle = document.querySelector('#toggle-password');
 const appointmentDialog = document.querySelector('#appointment-dialog');
+const APPOINTMENTS_STORAGE_KEY = 'careflow-demo-booked-appointments';
 
 const doctors = [
   { id: 'dr-shah', name: 'Dr. Maya Shah', specialty: 'General physician' },
@@ -122,6 +123,75 @@ function renderAppointments() {
   document.querySelector('#today-appointment-count').textContent = String(appointments.filter((appointment) => appointment.key === localDateKey(new Date())).length);
 }
 
+function showAppNotice(message, kind = 'success') {
+  const notice = document.querySelector('#app-notice');
+  notice.textContent = message;
+  notice.className = `app-notice ${kind}`;
+  notice.hidden = false;
+}
+
+function loadSavedAppointments() {
+  try {
+    const savedJson = window.localStorage.getItem(APPOINTMENTS_STORAGE_KEY);
+    if (!savedJson) return [];
+    const savedAppointments = JSON.parse(savedJson);
+    if (!Array.isArray(savedAppointments)) throw new TypeError('Saved appointments must be a list.');
+
+    const restored = [];
+    for (const saved of savedAppointments) {
+      const patient = patientById(saved.patientId);
+      const doctor = doctors.find((item) => item.id === saved.doctorId);
+      const validDate = typeof saved.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.key) &&
+        localDateKey(dateFromKey(saved.key)) === saved.key;
+      const validTime = Number.isInteger(saved.startMinutes) && saved.startMinutes >= 540 &&
+        saved.startMinutes <= 930 && saved.startMinutes % 30 === 0;
+      if (!patient || !doctor || !validDate || !validTime || typeof saved.type !== 'string') continue;
+      if (appointments.some((appointment) => appointment.doctorId === doctor.id &&
+        appointment.key === saved.key && appointment.startMinutes === saved.startMinutes)) continue;
+
+      const time = new Date(2000, 0, 1, Math.floor(saved.startMinutes / 60), saved.startMinutes % 60)
+        .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      restored.push({
+        patientId: patient.id,
+        name: patient.name,
+        initials: patient.initials,
+        type: saved.type,
+        time,
+        startMinutes: saved.startMinutes,
+        duration: '30 min',
+        doctorId: doctor.id,
+        doctorName: doctor.name,
+        date: dateFromKey(saved.key),
+        key: saved.key,
+        color: palette[patients.indexOf(patient) % palette.length],
+        isUserBooked: true
+      });
+    }
+    return restored;
+  } catch (error) {
+    console.error('Unable to load saved demo appointments.', error);
+    showAppNotice('Saved appointments could not be loaded. Existing demo schedules are still available.', 'warning');
+    return [];
+  }
+}
+
+function saveAppointments() {
+  const userAppointments = appointments.filter((appointment) => appointment.isUserBooked).map((appointment) => ({
+    patientId: appointment.patientId,
+    doctorId: appointment.doctorId,
+    key: appointment.key,
+    startMinutes: appointment.startMinutes,
+    type: appointment.type
+  }));
+  try {
+    window.localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(userAppointments));
+    return true;
+  } catch (error) {
+    console.error('Unable to save demo appointments.', error);
+    return false;
+  }
+}
+
 function renderSelectedDaySummary() {
   const container = document.querySelector('#selected-day-summary');
   const matches = appointments
@@ -201,13 +271,10 @@ function renderPatients(searchTerm = document.querySelector('#patient-search').v
       <td>${patient.visit}</td>
       <td><span class="status-pill ${patient.status === 'Follow-up' ? 'follow-up' : patient.status === 'Monitoring' ? 'monitoring' : ''}">${patient.status}</span></td>
       <td>${patient.concern}</td>
-      <td><button class="row-action" type="button" data-patient-id="${patient.id}" aria-label="View records for ${patient.name}">View →</button></td>
+      <td><button class="row-action" type="button" data-patient-id="${patient.id}" aria-label="View records for ${patient.name}">View records →</button></td>
     </tr>`).join('');
 
   document.querySelector('#empty-search').hidden = matchingPatients.length > 0;
-  rows.querySelectorAll('[data-patient-id]').forEach((button) => {
-    button.addEventListener('click', () => showPatientRecord(button.dataset.patientId));
-  });
 }
 
 function showPatientRecord(patientId) {
@@ -333,6 +400,15 @@ document.querySelector('#calendar-doctor-filter').addEventListener('change', (ev
 });
 document.querySelector('#patient-search').addEventListener('input', () => renderPatients());
 document.querySelector('#patient-status-filter').addEventListener('change', () => renderPatients());
+document.querySelector('#patient-rows').addEventListener('click', (event) => {
+  const recordButton = event.target.closest?.('button[data-patient-id]');
+  if (recordButton) showPatientRecord(recordButton.dataset.patientId);
+});
+document.querySelector('#medical-records-nav').addEventListener('click', (event) => {
+  event.preventDefault();
+  showDashboardContent();
+  document.querySelector('#patients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 document.querySelector('#new-appointment').addEventListener('click', () => openAppointmentDialog());
 document.querySelector('#appointment-doctor').addEventListener('change', renderAvailableSlots);
 document.querySelector('#appointment-date').addEventListener('change', renderAvailableSlots);
@@ -357,7 +433,7 @@ document.querySelector('#appointment-form').addEventListener('submit', (event) =
     return;
   }
   const date = dateFromKey(dateKey);
-  appointments.push({
+  const newAppointment = {
     patientId: patient.id,
     name: patient.name,
     initials: patient.initials,
@@ -369,12 +445,26 @@ document.querySelector('#appointment-form').addEventListener('submit', (event) =
     doctorName: doctor.name,
     date,
     key: dateKey,
-    color: palette[patients.indexOf(patient) % palette.length]
-  });
+    color: palette[patients.indexOf(patient) % palette.length],
+    isUserBooked: true
+  };
+  appointments.push(newAppointment);
+  const saved = saveAppointments();
   selectedDate = date;
   calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+  calendarDoctorId = doctor.id;
+  document.querySelector('#calendar-doctor-filter').value = doctor.id;
   appointmentDialog.close();
   renderAppointments();
   renderCalendar();
   if (selectedPatientId) showPatientRecord(selectedPatientId);
+  const appointmentDate = date.toLocaleDateString(undefined, { dateStyle: 'medium' });
+  showAppNotice(
+    saved
+      ? `Appointment booked: ${patient.name} with ${doctor.name} on ${appointmentDate} at ${selectedSlot.time}. The slot is now reserved.`
+      : `Appointment booked for this session: ${patient.name} with ${doctor.name} on ${appointmentDate} at ${selectedSlot.time}. Browser storage was unavailable, so it may not remain after reload.`,
+    saved ? 'success' : 'warning'
+  );
 });
+
+appointments.push(...loadSavedAppointments());

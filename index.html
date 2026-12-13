@@ -70,7 +70,7 @@
           <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
           <a class="nav-link" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count" id="patient-count">20</span></a>
           <a class="nav-link" href="#appointments"><span class="nav-icon" aria-hidden="true">▦</span> Appointments</a>
-          <a class="nav-link" href="#records"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
+          <a class="nav-link" id="medical-records-nav" href="#patients"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="help-card">
@@ -98,6 +98,7 @@
             <span class="avatar avatar-user top-avatar">JD</span>
           </div>
         </header>
+        <div class="app-notice" id="app-notice" role="status" aria-live="polite" hidden></div>
 
         <div class="dashboard-content" id="overview">
           <div class="welcome-row">
