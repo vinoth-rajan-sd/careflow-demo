@@ -146,6 +146,9 @@ a { color: inherit; text-decoration: none; }
 .view-all-button span { padding-left: 4px; }
 .calendar-panel { padding: 17px 17px 14px; }
 .calendar-controls { display: flex; gap: 5px; }
+.calendar-doctor-filter, .filter-label { display: flex; align-items: center; gap: 7px; color: #788491; font-size: 9px; }
+.calendar-doctor-filter { justify-content: space-between; margin-top: 15px; }
+.calendar-doctor-filter select, .filter-label select { min-width: 0; border: 1px solid #e5e9ec; border-radius: 6px; background: white; padding: 6px 8px; color: #475361; font-size: 9px; }
 .calendar-arrow { width: 25px; height: 25px; border: 1px solid #e8ecef; border-radius: 6px; background: white; color: #687684; cursor: pointer; font-size: 18px; line-height: 1; }
 .calendar-arrow:hover { border-color: #b6d8d1; color: var(--teal); }
 .month-title { margin: 20px 0 12px; color: #465361; font-size: 11px; font-weight: 600; }
@@ -159,9 +162,16 @@ a { color: inherit; text-decoration: none; }
 .calendar-day.has-appointment::after { position: absolute; bottom: 2px; width: 3px; height: 3px; border-radius: 50%; background: #d49559; content: ''; }
 .calendar-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; color: #89949e; font-size: 8px; }
 .legend-dot { width: 5px; height: 5px; border-radius: 50%; background: #d49559; }
+.selected-day-summary { margin-top: 12px; border-top: 1px solid #f0f2f4; padding-top: 10px; color: #788491; font-size: 9px; line-height: 1.5; }
+.selected-day-summary strong { color: #344151; }
+.selected-day-summary ul { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+.selected-day-summary li { display: flex; justify-content: space-between; gap: 6px; }
+.selected-day-summary li small { color: #929ca6; text-align: right; }
+.selected-day-summary p { margin: 6px 0 0; }
 .patients-panel { padding-bottom: 8px; }
 .patients-heading { align-items: center; margin-bottom: 13px; }
 .patient-tools { display: flex; align-items: center; gap: 14px; }
+.filter-label select { padding: 7px 8px; }
 .search-box { display: flex; height: 30px; align-items: center; gap: 7px; border: 1px solid #e5e9ec; border-radius: 6px; padding: 0 8px; color: #9aa4ad; }
 .search-box > span { font-size: 18px; line-height: 1; }
 .search-box input { width: 125px; border: 0; outline: 0; background: transparent; color: #475361; font-size: 9px; }
@@ -174,14 +184,53 @@ td { border-bottom: 1px solid #f0f2f4; padding: 8px 10px; color: #788491; font-s
 tbody tr:last-child td { border-bottom: 0; }
 .table-person { display: flex; align-items: center; gap: 8px; color: #465361; font-weight: 600; }
 .table-person .patient-avatar { width: 26px; height: 26px; }
+.patient-open-button { border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; }
+.patient-open-button:hover .table-person { color: var(--teal); }
 .patient-id { color: #98a2ac; }
 .status-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 10px; background: #eaf5ef; padding: 4px 8px; color: #498269; font-size: 8px; }
 .status-pill::before { width: 5px; height: 5px; border-radius: 50%; background: #5da77d; content: ''; }
 .status-pill.follow-up { background: #fff4e8; color: #b58148; }
 .status-pill.follow-up::before { background: #d79a5c; }
+.status-pill.monitoring { background: #eef0fb; color: #6875a7; }
+.status-pill.monitoring::before { background: #7d89bc; }
 .row-action { border: 0; background: transparent; color: #85919d; cursor: pointer; font-size: 17px; }
 .empty-search { padding: 15px; color: #89949e; font-size: 10px; text-align: center; }
 .prototype-disclaimer { margin: 15px 0 0; color: #a0a9b1; font-size: 9px; text-align: center; }
+.button-secondary { border: 1px solid #e5e9ec; background: white; color: #596675; padding: 0 13px; }
+.button-secondary:hover { background: #f7f9fa; }
+.patient-record-view { max-width: 1420px; margin: 0 auto; padding: 31px 36px 22px; }
+.record-header { display: flex; align-items: center; gap: 15px; margin: 25px 0 20px; }
+.record-header > .patient-avatar { width: 52px; height: 52px; font-size: 13px; }
+.record-header h1 { margin: 5px 0; color: #263545; font-size: 23px; }
+.record-header p { margin: 0; color: var(--muted); font-size: 11px; }
+.record-book-button { margin-left: auto; padding: 0 14px; }
+.record-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 15px; }
+.record-summary-grid .panel h2, .medical-history h2 { margin: 0 0 15px; font-size: 14px; }
+.record-summary-grid h3 { margin: 12px 0 4px; color: #778491; font-size: 10px; }
+.record-summary-grid p { margin: 0; color: #475361; font-size: 11px; line-height: 1.6; }
+.record-upcoming p + p { border-top: 1px solid #f0f2f4; padding-top: 9px; }
+.record-upcoming strong, .record-upcoming span { display: block; }
+.record-upcoming strong { color: #475361; font-size: 10px; }
+.record-upcoming span { margin-top: 4px; color: #89949e; font-size: 9px; }
+.history-entry { border-top: 1px solid #f0f2f4; padding: 13px 0; }
+.history-entry > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.history-entry strong { color: #475361; font-size: 11px; }
+.history-entry span, .history-entry small { color: #89949e; font-size: 9px; }
+.history-entry p { margin: 8px 0; color: #667381; font-size: 10px; line-height: 1.6; }
+.appointment-dialog { width: min(100% - 32px, 490px); max-height: min(90vh, 760px); overflow-y: auto; border: 1px solid var(--line); border-radius: 13px; padding: 24px; color: var(--ink); box-shadow: 0 20px 70px rgba(25, 45, 59, .2); }
+.appointment-dialog::backdrop { background: rgba(25, 39, 50, .42); backdrop-filter: blur(2px); }
+.appointment-dialog form { display: flex; flex-direction: column; }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 19px; }
+.dialog-heading h2 { margin: 6px 0 0; color: #263545; font-size: 21px; }
+.dialog-close { width: 29px; height: 29px; border: 0; border-radius: 50%; background: #f3f5f6; color: #687684; cursor: pointer; font-size: 20px; }
+.appointment-dialog label { margin: 0 0 6px; color: #475361; font-size: 10px; font-weight: 600; }
+.appointment-dialog select, .appointment-dialog input { width: 100%; height: 39px; margin-bottom: 15px; border: 1px solid #dfe5e9; border-radius: 7px; background: white; padding: 0 10px; color: #475361; font-size: 11px; }
+.appointment-dialog select:focus, .appointment-dialog input:focus { border-color: #54aaa0; outline: 0; box-shadow: 0 0 0 3px rgba(21,127,120,.1); }
+.form-two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-two-column > div { display: flex; min-width: 0; flex-direction: column; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+.dialog-actions .button { padding: 0 13px; }
+.appointment-dialog .form-error { margin: 0 0 12px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 @media (min-width: 1500px) { .dashboard-content { padding-right: 46px; padding-left: 46px; } }
@@ -226,6 +275,11 @@ tbody tr:last-child td { border-bottom: 0; }
   .patients-heading { align-items: flex-start; flex-direction: column; }
   .patient-tools { width: 100%; justify-content: space-between; }
   .search-box input { width: min(27vw, 150px); }
+  .patient-record-view { padding: 23px 16px; }
+  .record-summary-grid { grid-template-columns: 1fr; }
+  .record-header { flex-wrap: wrap; }
+  .record-book-button { margin-left: 0; }
+  .history-entry > div { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
 @media (max-width: 420px) {
   .today-label { display: none; }

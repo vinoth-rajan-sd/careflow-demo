@@ -68,7 +68,7 @@
         <div class="workspace-label">WORKSPACE</div>
         <nav class="main-nav" aria-label="Main navigation">
           <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
-          <a class="nav-link" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count">128</span></a>
+          <a class="nav-link" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count" id="patient-count">20</span></a>
           <a class="nav-link" href="#appointments"><span class="nav-icon" aria-hidden="true">▦</span> Appointments</a>
           <a class="nav-link" href="#records"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
         </nav>
@@ -111,14 +111,14 @@
 
           <section class="stats-grid" aria-label="Clinic summary">
             <article class="stat-card">
-              <div class="stat-top"><span>Total patients</span><span class="stat-icon mint" aria-hidden="true">◉</span></div>
-              <div class="stat-value">1,284</div>
-              <div class="stat-foot"><span class="trend">↗ 8.2%</span> vs. last month</div>
+              <div class="stat-top"><span>Demo patients</span><span class="stat-icon mint" aria-hidden="true">◉</span></div>
+              <div class="stat-value" id="total-patients">20</div>
+              <div class="stat-foot">Fictional patient profiles</div>
             </article>
             <article class="stat-card">
               <div class="stat-top"><span>Today's appointments</span><span class="stat-icon lilac" aria-hidden="true">▦</span></div>
-              <div class="stat-value">12</div>
-              <div class="stat-foot"><span class="trend">4 remaining</span> on your schedule</div>
+              <div class="stat-value" id="today-appointment-count">0</div>
+              <div class="stat-foot">Across all doctors</div>
             </article>
             <article class="stat-card">
               <div class="stat-top"><span>Pending reviews</span><span class="stat-icon peach" aria-hidden="true">▤</span></div>
@@ -127,8 +127,8 @@
             </article>
             <article class="stat-card">
               <div class="stat-top"><span>Care team</span><span class="stat-icon blue" aria-hidden="true">♧</span></div>
-              <div class="stat-value">8 <small>members</small></div>
-              <div class="stat-foot"><span class="online-dot"></span> 6 online now</div>
+              <div class="stat-value">7 <small>doctors</small></div>
+              <div class="stat-foot">Available for appointments</div>
             </article>
           </section>
 
@@ -153,23 +153,34 @@
                   <button class="calendar-arrow" id="next-month" type="button" aria-label="Next month">›</button>
                 </div>
               </div>
+              <label class="calendar-doctor-filter" for="calendar-doctor-filter">Doctor
+                <select id="calendar-doctor-filter"><option value="all">All doctors</option></select>
+              </label>
               <div class="month-title" id="month-title"></div>
               <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Appointment calendar"></div>
               <div class="calendar-legend"><span class="legend-dot"></span> Appointment scheduled</div>
+              <div class="selected-day-summary" id="selected-day-summary" aria-live="polite"></div>
             </section>
           </div>
 
           <section class="panel patients-panel" id="patients">
             <div class="panel-heading patients-heading">
-              <div><h2>Recent patients</h2><p>Recently viewed patient profiles</p></div>
+              <div><h2>Patient records</h2><p>Search and open a fictional patient profile</p></div>
               <div class="patient-tools">
                 <label class="search-box"><span aria-hidden="true">⌕</span><input id="patient-search" type="search" placeholder="Search patients" aria-label="Search patients" /></label>
-                <a class="text-link" href="#all-patients">All patients <span aria-hidden="true">→</span></a>
+                <label class="filter-label" for="patient-status-filter">Status
+                  <select id="patient-status-filter">
+                    <option value="all">All</option>
+                    <option value="Active">Active</option>
+                    <option value="Follow-up">Follow-up</option>
+                    <option value="Monitoring">Monitoring</option>
+                  </select>
+                </label>
               </div>
             </div>
             <div class="table-scroll">
               <table>
-                <thead><tr><th>Patient</th><th>Patient ID</th><th>Last visit</th><th>Care status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <thead><tr><th>Patient</th><th>Patient ID</th><th>Last visit</th><th>Care status</th><th>Primary concern</th><th><span class="sr-only">Actions</span></th></tr></thead>
                 <tbody id="patient-rows"></tbody>
               </table>
               <p id="empty-search" class="empty-search" hidden>No patients match your search.</p>
@@ -177,8 +188,42 @@
           </section>
           <p class="prototype-disclaimer">Demo dashboard · All patient names and details shown are fictional.</p>
         </div>
+        <section class="patient-record-view" id="patient-record-view" hidden aria-labelledby="record-heading">
+          <button class="button button-secondary" id="back-to-dashboard" type="button">← Back to dashboard</button>
+          <div id="patient-record-content"></div>
+        </section>
       </section>
     </main>
+    <dialog class="appointment-dialog" id="appointment-dialog" aria-labelledby="appointment-dialog-title">
+      <form id="appointment-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">SCHEDULE A VISIT</span><h2 id="appointment-dialog-title">New appointment</h2></div>
+          <button class="dialog-close" type="button" id="close-appointment-dialog" aria-label="Close">×</button>
+        </div>
+        <label for="appointment-patient">Patient</label>
+        <select id="appointment-patient" required></select>
+        <label for="appointment-doctor">Doctor</label>
+        <select id="appointment-doctor" required></select>
+        <div class="form-two-column">
+          <div><label for="appointment-date">Date</label><input id="appointment-date" type="date" required /></div>
+          <div><label for="appointment-time">Available time</label><select id="appointment-time" required></select></div>
+        </div>
+        <label for="appointment-type">Visit type</label>
+        <select id="appointment-type" required>
+          <option>New patient consultation</option>
+          <option>Follow-up consultation</option>
+          <option>Annual wellness visit</option>
+          <option>Lab results review</option>
+          <option>Preventive care</option>
+          <option>Medication review</option>
+        </select>
+        <p id="appointment-form-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" id="cancel-appointment">Cancel</button>
+          <button class="button button-primary" type="submit">Book appointment</button>
+        </div>
+      </form>
+    </dialog>
     <script src="app.js"></script>
   </body>
 </html>
