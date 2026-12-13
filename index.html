@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <title>Careflow — EHR dashboard preview</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="login-view" class="login-view">
+      <section class="login-art" aria-label="Careflow introduction">
+        <a class="brand brand-light" href="#" aria-label="Careflow home">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>careflow</span>
+        </a>
+        <div class="art-copy">
+          <span class="eyebrow">A clearer view of care</span>
+          <h1>Better care starts with a more connected view.</h1>
+          <p>One calm workspace for your patients, appointments, and everyday care.</p>
+        </div>
+        <div class="art-note">
+          <span class="note-mark" aria-hidden="true">✦</span>
+          <span>Thoughtfully designed for the people behind every patient record.</span>
+        </div>
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+      </section>
+
+      <section class="login-panel">
+        <div class="login-card">
+          <a class="brand brand-dark" href="#" aria-label="Careflow home">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <span>careflow</span>
+          </a>
+          <div class="login-heading">
+            <span class="eyebrow">Welcome back</span>
+            <h2>Sign in to your workspace</h2>
+            <p>Use the demo account to explore the dashboard.</p>
+          </div>
+          <form id="login-form">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" placeholder="Enter your username" required />
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password">Show</button>
+            </div>
+            <div class="form-options">
+              <label class="remember-label"><input type="checkbox" checked /> <span>Remember me</span></label>
+              <a href="#demo-note">Need help?</a>
+            </div>
+            <p id="login-error" class="form-error" role="alert" hidden>That username or password doesn't match the demo account.</p>
+            <button class="button button-primary sign-in-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="demo-note" class="demo-note">Demo access: <strong>demo</strong> / <strong>demo123</strong></p>
+          <p class="privacy-note"><span aria-hidden="true">◇</span> Prototype only — use fictional information, not real patient data.</p>
+        </div>
+      </section>
+    </main>
+
+    <main id="app-view" class="app-view" hidden>
+      <aside class="sidebar">
+        <a class="brand brand-dark sidebar-brand" href="#" aria-label="Careflow dashboard">
+          <span class="brand-mark" aria-hidden="true">+</span>
+          <span>careflow</span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
+          <a class="nav-link" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count">128</span></a>
+          <a class="nav-link" href="#appointments"><span class="nav-icon" aria-hidden="true">▦</span> Appointments</a>
+          <a class="nav-link" href="#records"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-icon" aria-hidden="true">✦</span>
+            <strong>Need a hand?</strong>
+            <span>Visit the help center</span>
+            <a href="#help">Get support <span aria-hidden="true">→</span></a>
+          </div>
+          <button id="logout-button" class="profile-button" type="button">
+            <span class="avatar avatar-user">JD</span>
+            <span class="profile-copy"><strong>Jordan Davis</strong><small>Care provider</small></span>
+            <span class="profile-more" aria-hidden="true">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="dashboard">
+        <header class="topbar">
+          <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="today-label" id="today-label"></span>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications">
+              ♧<span class="notification-dot"></span>
+            </button>
+            <span class="avatar avatar-user top-avatar">JD</span>
+          </div>
+        </header>
+
+        <div class="dashboard-content" id="overview">
+          <div class="welcome-row">
+            <div>
+              <span class="eyebrow">YOUR CLINIC AT A GLANCE</span>
+              <h1>Good morning, Jordan <span aria-hidden="true">✦</span></h1>
+              <p>Here's what's happening with your care team today.</p>
+            </div>
+            <button class="button button-primary" id="new-appointment" type="button"><span aria-hidden="true">＋</span> New appointment</button>
+          </div>
+
+          <section class="stats-grid" aria-label="Clinic summary">
+            <article class="stat-card">
+              <div class="stat-top"><span>Total patients</span><span class="stat-icon mint" aria-hidden="true">◉</span></div>
+              <div class="stat-value">1,284</div>
+              <div class="stat-foot"><span class="trend">↗ 8.2%</span> vs. last month</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Today's appointments</span><span class="stat-icon lilac" aria-hidden="true">▦</span></div>
+              <div class="stat-value">12</div>
+              <div class="stat-foot"><span class="trend">4 remaining</span> on your schedule</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Pending reviews</span><span class="stat-icon peach" aria-hidden="true">▤</span></div>
+              <div class="stat-value">5</div>
+              <div class="stat-foot"><span class="attention">Needs attention</span> this week</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Care team</span><span class="stat-icon blue" aria-hidden="true">♧</span></div>
+              <div class="stat-value">8 <small>members</small></div>
+              <div class="stat-foot"><span class="online-dot"></span> 6 online now</div>
+            </article>
+          </section>
+
+          <div class="content-grid">
+            <section class="panel appointments-panel" id="appointments">
+              <div class="panel-heading">
+                <div>
+                  <h2>Upcoming appointments</h2>
+                  <p>Your next scheduled patient visits</p>
+                </div>
+                <a class="text-link" href="#calendar">View calendar <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="appointment-list" id="appointment-list"></div>
+              <button class="view-all-button" type="button" id="view-all">View all appointments <span aria-hidden="true">→</span></button>
+            </section>
+
+            <section class="panel calendar-panel" id="calendar">
+              <div class="calendar-heading">
+                <div><h2>Calendar</h2><p id="calendar-caption">Appointments at a glance</p></div>
+                <div class="calendar-controls">
+                  <button class="calendar-arrow" id="prev-month" type="button" aria-label="Previous month">‹</button>
+                  <button class="calendar-arrow" id="next-month" type="button" aria-label="Next month">›</button>
+                </div>
+              </div>
+              <div class="month-title" id="month-title"></div>
+              <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Appointment calendar"></div>
+              <div class="calendar-legend"><span class="legend-dot"></span> Appointment scheduled</div>
+            </section>
+          </div>
+
+          <section class="panel patients-panel" id="patients">
+            <div class="panel-heading patients-heading">
+              <div><h2>Recent patients</h2><p>Recently viewed patient profiles</p></div>
+              <div class="patient-tools">
+                <label class="search-box"><span aria-hidden="true">⌕</span><input id="patient-search" type="search" placeholder="Search patients" aria-label="Search patients" /></label>
+                <a class="text-link" href="#all-patients">All patients <span aria-hidden="true">→</span></a>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Patient</th><th>Patient ID</th><th>Last visit</th><th>Care status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="patient-rows"></tbody>
+              </table>
+              <p id="empty-search" class="empty-search" hidden>No patients match your search.</p>
+            </div>
+          </section>
+          <p class="prototype-disclaimer">Demo dashboard · All patient names and details shown are fictional.</p>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
