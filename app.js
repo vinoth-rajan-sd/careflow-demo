@@ -291,7 +291,7 @@ function renderPatients(searchTerm = document.querySelector('#patient-search').v
   );
 
   rows.innerHTML = matchingPatients.map((patient) => `
-    <tr>
+    <tr class="patient-row" data-patient-id="${patient.id}">
       <td><button class="patient-open-button" type="button" data-patient-id="${patient.id}"><span class="table-person"><span class="patient-avatar ${patient.color}">${patient.initials}</span>${patient.name}</span></button></td>
       <td class="patient-id">${patient.id}</td>
       <td>${patient.visit}</td>
@@ -309,6 +309,12 @@ function showContentView(viewId) {
     document.querySelector(`#${id}`).hidden = id !== viewId;
   });
   if (viewId !== 'patient-record-view') selectedPatientId = null;
+}
+
+function setActiveNavigation(navId) {
+  document.querySelectorAll('.nav-link').forEach((link) => {
+    link.classList.toggle('active', link.id === navId);
+  });
 }
 
 function showPatientRecord(patientId) {
@@ -340,15 +346,16 @@ function showPatientRecord(patientId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function showDashboardContent() {
+function showDashboardContent(navId = 'overview-nav') {
   showContentView('overview');
+  setActiveNavigation(navId);
 }
 
 function renderDoctorDirectory() {
   document.querySelector('#doctor-card-grid').innerHTML = doctors.map((doctor) => {
     const patientCount = patients.filter((patient) => patient.history.some((record) => record.doctor === doctor.name)).length;
     const initials = doctor.name.split(' ').slice(-2).map((part) => part[0]).join('');
-    return `<article class="doctor-card">
+    return `<article class="doctor-card" data-doctor-id="${doctor.id}">
       <span class="doctor-avatar">${initials}</span>
       <div class="doctor-card-copy"><h2><button class="doctor-name-button" type="button" data-doctor-id="${doctor.id}">${doctor.name}</button></h2><p>${doctor.specialty}</p><small>${patientCount} past patients</small></div>
       <button class="button button-secondary" type="button" data-doctor-id="${doctor.id}">View schedule →</button>
@@ -358,6 +365,7 @@ function renderDoctorDirectory() {
 
 function showDoctorDirectory() {
   showContentView('doctor-directory-view');
+  setActiveNavigation('doctors-nav');
   renderDoctorDirectory();
 }
 
@@ -365,6 +373,7 @@ function showDoctorDetail(doctorId) {
   selectedDoctorId = doctorId;
   selectedDoctorDate = localDateKey(new Date());
   showContentView('doctor-detail-view');
+  setActiveNavigation('doctors-nav');
   renderDoctorDetail();
 }
 
@@ -425,6 +434,7 @@ function renderDoctorDay() {
 
 function showMedicalRecords() {
   showContentView('medical-records-view');
+  setActiveNavigation('medical-records-nav');
   renderMedicalRecords();
 }
 
@@ -548,17 +558,19 @@ document.querySelector('#overview-nav').addEventListener('click', (event) => {
 });
 document.querySelector('#patients-nav').addEventListener('click', (event) => {
   event.preventDefault();
-  showDashboardContent();
+  showDashboardContent('patients-nav');
   document.querySelector('#patients').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.querySelector('#appointments-nav').addEventListener('click', (event) => {
   event.preventDefault();
-  showDashboardContent();
+  showDashboardContent('appointments-nav');
   document.querySelector('#appointments').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.querySelector('#patient-rows').addEventListener('click', (event) => {
-  const recordButton = event.target.closest?.('button[data-patient-id]');
-  if (recordButton) showPatientRecord(recordButton.dataset.patientId);
+  const recordControl = event.target.closest?.('button[data-patient-id]');
+  const patientRow = event.target.closest?.('tr[data-patient-id]');
+  const patientId = recordControl?.dataset.patientId || patientRow?.dataset.patientId;
+  if (patientId) showPatientRecord(patientId);
 });
 document.querySelector('#medical-records-nav').addEventListener('click', (event) => {
   event.preventDefault();
