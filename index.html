@@ -67,10 +67,11 @@
         </a>
         <div class="workspace-label">WORKSPACE</div>
         <nav class="main-nav" aria-label="Main navigation">
-          <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
-          <a class="nav-link" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count" id="patient-count">20</span></a>
-          <a class="nav-link" href="#appointments"><span class="nav-icon" aria-hidden="true">▦</span> Appointments</a>
-          <a class="nav-link" id="medical-records-nav" href="#patients"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
+          <a class="nav-link active" id="overview-nav" href="#overview"><span class="nav-icon" aria-hidden="true">⌂</span> Overview</a>
+          <a class="nav-link" id="patients-nav" href="#patients"><span class="nav-icon" aria-hidden="true">◉</span> Patients <span class="nav-count" id="patient-count">20</span></a>
+          <a class="nav-link" id="appointments-nav" href="#appointments"><span class="nav-icon" aria-hidden="true">▦</span> Appointments</a>
+          <a class="nav-link" id="doctors-nav" href="#doctors"><span class="nav-icon" aria-hidden="true">♧</span> Doctors <span class="nav-count">7</span></a>
+          <a class="nav-link" id="medical-records-nav" href="#records"><span class="nav-icon" aria-hidden="true">▤</span> Medical records</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="help-card">
@@ -192,6 +193,27 @@
         <section class="patient-record-view" id="patient-record-view" hidden aria-labelledby="record-heading">
           <button class="button button-secondary" id="back-to-dashboard" type="button">← Back to dashboard</button>
           <div id="patient-record-content"></div>
+        </section>
+        <section class="directory-view" id="doctor-directory-view" hidden aria-labelledby="doctors-heading">
+          <div class="directory-heading"><div><span class="eyebrow">CARE TEAM</span><h1 id="doctors-heading">Doctors</h1><p>Select a doctor to view their daily schedule and past patients.</p></div></div>
+          <div class="doctor-card-grid" id="doctor-card-grid"></div>
+        </section>
+        <section class="directory-view" id="doctor-detail-view" hidden aria-labelledby="doctor-detail-heading">
+          <button class="button button-secondary" id="back-to-doctors" type="button">← All doctors</button>
+          <div id="doctor-detail-content"></div>
+        </section>
+        <section class="directory-view" id="medical-records-view" hidden aria-labelledby="medical-records-heading">
+          <div class="directory-heading">
+            <div><span class="eyebrow">PATIENT CHARTS</span><h1 id="medical-records-heading">Medical records</h1><p>Fictional visit notes for all demo patients, including visits with multiple doctors.</p></div>
+            <label class="search-box records-search"><span aria-hidden="true">⌕</span><input id="medical-record-search" type="search" placeholder="Search records" aria-label="Search medical records" /></label>
+          </div>
+          <div class="panel records-panel">
+            <div class="table-scroll"><table>
+              <thead><tr><th>Date</th><th>Patient</th><th>Visit / reason</th><th>Doctor</th><th>Record</th></tr></thead>
+              <tbody id="medical-record-rows"></tbody>
+            </table></div>
+            <p id="empty-record-search" class="empty-search" hidden>No medical records match your search.</p>
+          </div>
         </section>
       </section>
     </main>

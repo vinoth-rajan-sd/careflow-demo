@@ -8,13 +8,13 @@ const appointmentDialog = document.querySelector('#appointment-dialog');
 const APPOINTMENTS_STORAGE_KEY = 'careflow-demo-booked-appointments';
 
 const doctors = [
-  { id: 'dr-shah', name: 'Dr. Maya Shah', specialty: 'General physician' },
-  { id: 'dr-brooks', name: 'Dr. Henry Brooks', specialty: 'Cardiologist' },
-  { id: 'dr-patel', name: 'Dr. Anika Patel', specialty: 'OB-GYN & women\'s health' },
-  { id: 'dr-chen', name: 'Dr. Lucas Chen', specialty: 'Pediatrician' },
-  { id: 'dr-rossi', name: 'Dr. Sofia Rossi', specialty: 'Dermatologist' },
-  { id: 'dr-okafor', name: 'Dr. Daniel Okafor', specialty: 'Endocrinologist' },
-  { id: 'dr-morgan', name: 'Dr. Elise Morgan', specialty: 'Neurologist' }
+  { id: 'dr-shah', name: 'Dr. Maya Shah', specialty: 'General physician', focus: 'Primary care and preventive wellness', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-brooks', name: 'Dr. Henry Brooks', specialty: 'Cardiologist', focus: 'Heart health and cardiovascular follow-up', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-patel', name: 'Dr. Anika Patel', specialty: 'OB-GYN & women\'s health', focus: 'Prenatal care and women’s wellness', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-chen', name: 'Dr. Lucas Chen', specialty: 'Pediatrician', focus: 'Child and adolescent health', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-rossi', name: 'Dr. Sofia Rossi', specialty: 'Dermatologist', focus: 'Skin health and dermatology', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-okafor', name: 'Dr. Daniel Okafor', specialty: 'Endocrinologist', focus: 'Diabetes and thyroid care', availability: 'Monday–Friday · 9:00 AM–4:00 PM' },
+  { id: 'dr-morgan', name: 'Dr. Elise Morgan', specialty: 'Neurologist', focus: 'Neurology and headache care', availability: 'Monday–Friday · 9:00 AM–4:00 PM' }
 ];
 
 const patients = [
@@ -46,6 +46,9 @@ let selectedDate = new Date();
 selectedDate.setHours(0, 0, 0, 0);
 let selectedPatientId = null;
 let calendarDoctorId = 'all';
+let selectedDoctorId = null;
+let selectedDoctorDate = localDateKey(new Date());
+let returnViewId = 'overview';
 
 function localDateKey(date) {
   const year = date.getFullYear();
@@ -62,6 +65,29 @@ function dateFromKey(key) {
 function patientById(id) {
   return patients.find((patient) => patient.id === id);
 }
+
+function addSampleConsultations() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  patients.forEach((patient, index) => {
+    const doctorIndexes = [index % doctors.length, (index + 3) % doctors.length];
+    doctorIndexes.forEach((doctorIndex, visitIndex) => {
+      const doctor = doctors[doctorIndex];
+      if (patient.history.some((record) => record.doctor === doctor.name)) return;
+      const date = new Date(today);
+      date.setDate(today.getDate() - 24 - (index * 3) - (visitIndex * 12));
+      patient.history.push({
+        date: localDateKey(date),
+        title: `${doctor.specialty} consultation`,
+        doctor: doctor.name,
+        notes: `Sample ${doctor.specialty.toLowerCase()} visit for ${patient.concern.toLowerCase()}. Relevant history, current concerns, and follow-up plan were reviewed.`,
+        vitals: `Sample vitals: BP ${112 + (index % 17)}/${68 + (index % 9)} · Pulse ${66 + (index % 23)} · Temp 36.${5 + (index % 4)}°C`
+      });
+    });
+  });
+}
+
+addSampleConsultations();
 
 function buildAppointments() {
   const today = new Date();
@@ -277,10 +303,26 @@ function renderPatients(searchTerm = document.querySelector('#patient-search').v
   document.querySelector('#empty-search').hidden = matchingPatients.length > 0;
 }
 
+function showContentView(viewId) {
+  const viewIds = ['overview', 'patient-record-view', 'doctor-directory-view', 'doctor-detail-view', 'medical-records-view'];
+  viewIds.forEach((id) => {
+    document.querySelector(`#${id}`).hidden = id !== viewId;
+  });
+  if (viewId !== 'patient-record-view') selectedPatientId = null;
+}
+
 function showPatientRecord(patientId) {
   const patient = patientById(patientId);
   if (!patient) return;
+  const activeView = ['overview', 'doctor-directory-view', 'doctor-detail-view', 'medical-records-view']
+    .find((viewId) => !document.querySelector(`#${viewId}`).hidden);
+  if (activeView) returnViewId = activeView;
   selectedPatientId = patientId;
+  const history = [...patient.history].sort((a, b) => b.date.localeCompare(a.date));
+  const previousViewLabel = returnViewId === 'doctor-detail-view' ? '← Back to doctor' :
+    returnViewId === 'medical-records-view' ? '← Back to medical records' :
+      returnViewId === 'doctor-directory-view' ? '← Back to doctors' : '← Back to dashboard';
+  document.querySelector('#back-to-dashboard').textContent = previousViewLabel;
   document.querySelector('#patient-record-content').innerHTML = `
     <div class="record-header">
       <span class="patient-avatar ${patient.color}">${patient.initials}</span>
@@ -288,21 +330,118 @@ function showPatientRecord(patientId) {
       <button class="button button-primary record-book-button" type="button" id="book-for-patient">＋ Book appointment</button>
     </div>
     <div class="record-summary-grid">
-      <article class="panel"><h2>Health overview</h2><h3>Conditions</h3><p>${patient.conditions.join(', ')}</p><h3>Allergies</h3><p>${patient.allergies.join(', ')}</p><h3>Medications</h3><p>${patient.medications.join(', ')}</p></article>
+      <article class="panel"><h2>Health overview</h2><h3>Conditions</h3><p>${patient.conditions.join(', ')}</p><h3>Allergies</h3><p>${patient.allergies.join(', ')}</p><h3>Medications</h3><p>${patient.medications.join(', ')}</p><h3>Care team</h3><p>${[...new Set(history.map((record) => record.doctor))].join(', ')}</p></article>
       <article class="panel"><h2>Upcoming appointments</h2><div class="record-upcoming">${appointments.filter((appointment) => appointment.patientId === patient.id && appointment.date >= new Date(new Date().setHours(0, 0, 0, 0))).map((appointment) => `<p><strong>${appointment.date.toLocaleDateString(undefined, { dateStyle: 'medium' })} · ${appointment.time}</strong><span>${appointment.doctorName} · ${appointment.type}</span></p>`).join('') || '<p>No upcoming appointments.</p>'}</div></article>
     </div>
-    <section class="panel medical-history"><h2>Medical records</h2>${patient.history.map((record) => `<article class="history-entry"><div><strong>${record.title}</strong><span>${dateFromKey(record.date).toLocaleDateString(undefined, { dateStyle: 'medium' })} · ${record.doctor}</span></div><p>${record.notes}</p><small>${record.vitals}</small></article>`).join('')}</section>
+    <section class="panel medical-history"><h2>Medical records · ${history.length} visits</h2>${history.map((record) => `<article class="history-entry"><div><strong>${record.title}</strong><span>${dateFromKey(record.date).toLocaleDateString(undefined, { dateStyle: 'medium' })} · ${record.doctor}</span></div><p>${record.notes}</p><small>${record.vitals}</small></article>`).join('')}</section>
     <p class="prototype-disclaimer">Fictional sample data for demonstration only. Not a real medical record or medical advice.</p>`;
-  document.querySelector('#dashboard-content').hidden = true;
-  document.querySelector('#patient-record-view').hidden = false;
+  showContentView('patient-record-view');
   document.querySelector('#book-for-patient').addEventListener('click', () => openAppointmentDialog(patient.id));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function showDashboardContent() {
-  document.querySelector('#patient-record-view').hidden = true;
-  document.querySelector('#dashboard-content').hidden = false;
-  selectedPatientId = null;
+  showContentView('overview');
+}
+
+function renderDoctorDirectory() {
+  document.querySelector('#doctor-card-grid').innerHTML = doctors.map((doctor) => {
+    const patientCount = patients.filter((patient) => patient.history.some((record) => record.doctor === doctor.name)).length;
+    const initials = doctor.name.split(' ').slice(-2).map((part) => part[0]).join('');
+    return `<article class="doctor-card">
+      <span class="doctor-avatar">${initials}</span>
+      <div class="doctor-card-copy"><h2><button class="doctor-name-button" type="button" data-doctor-id="${doctor.id}">${doctor.name}</button></h2><p>${doctor.specialty}</p><small>${patientCount} past patients</small></div>
+      <button class="button button-secondary" type="button" data-doctor-id="${doctor.id}">View schedule →</button>
+    </article>`;
+  }).join('');
+}
+
+function showDoctorDirectory() {
+  showContentView('doctor-directory-view');
+  renderDoctorDirectory();
+}
+
+function showDoctorDetail(doctorId) {
+  selectedDoctorId = doctorId;
+  selectedDoctorDate = localDateKey(new Date());
+  showContentView('doctor-detail-view');
+  renderDoctorDetail();
+}
+
+function renderDoctorDetail() {
+  const doctor = doctors.find((item) => item.id === selectedDoctorId);
+  if (!doctor) return;
+  const initials = doctor.name.split(' ').slice(-2).map((part) => part[0]).join('');
+  document.querySelector('#doctor-detail-content').innerHTML = `
+    <header class="doctor-profile-header">
+      <span class="doctor-avatar doctor-avatar-large">${initials}</span>
+      <div><span class="eyebrow">${doctor.specialty.toUpperCase()}</span><h1 id="doctor-detail-heading">${doctor.name}</h1><p>${doctor.focus} · ${doctor.availability}</p></div>
+      <button class="button button-primary" type="button" id="book-with-doctor">＋ Book with doctor</button>
+    </header>
+    <div class="doctor-detail-grid">
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Daily schedule</h2><p>Select a date to view this doctor's appointments.</p></div></div>
+        <label class="doctor-date-label" for="doctor-schedule-date">Appointment date</label>
+        <input id="doctor-schedule-date" class="doctor-date-input" type="date" value="${selectedDoctorDate}" />
+        <div id="doctor-day-schedule"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Past patients</h2><p>Patients seen by ${doctor.name} in their sample medical history.</p></div></div>
+        <div id="doctor-past-patients"></div>
+      </section>
+    </div>`;
+  document.querySelector('#doctor-schedule-date').addEventListener('change', (event) => {
+    selectedDoctorDate = event.target.value;
+    renderDoctorDay();
+  });
+  document.querySelector('#book-with-doctor').addEventListener('click', () => openAppointmentDialog(null, doctor.id, selectedDoctorDate));
+  renderDoctorDay();
+}
+
+function renderDoctorDay() {
+  const doctor = doctors.find((item) => item.id === selectedDoctorId);
+  if (!doctor) return;
+  const hasSelectedDate = /^\d{4}-\d{2}-\d{2}$/.test(selectedDoctorDate);
+  const dailyAppointments = hasSelectedDate ? appointments
+    .filter((appointment) => appointment.doctorId === doctor.id && appointment.key === selectedDoctorDate)
+    .sort((a, b) => a.startMinutes - b.startMinutes) : [];
+  const selectedDateLabel = hasSelectedDate
+    ? dateFromKey(selectedDoctorDate).toLocaleDateString(undefined, { dateStyle: 'medium' })
+    : 'select a date';
+  document.querySelector('#doctor-day-schedule').innerHTML = `
+    <h3 class="schedule-count">${dailyAppointments.length} appointment${dailyAppointments.length === 1 ? '' : 's'} · ${selectedDateLabel}</h3>
+    ${dailyAppointments.length ? `<ul class="doctor-schedule-list">${dailyAppointments.map((appointment) => `<li><div><strong>${appointment.time} · ${appointment.name}</strong><span>${appointment.type}</span></div><button class="row-action" type="button" data-patient-id="${appointment.patientId}">View patient</button></li>`).join('')}</ul>` : '<p class="empty-search">No appointments for this doctor on this date.</p>'}`;
+
+  const pastPatients = patients.flatMap((patient) => {
+    const records = patient.history
+      .filter((record) => record.doctor === doctor.name && record.date <= localDateKey(new Date()))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return records.length ? [{ patient, latestRecord: records[0], visitCount: records.length }] : [];
+  }).sort((a, b) => b.latestRecord.date.localeCompare(a.latestRecord.date));
+  document.querySelector('#doctor-past-patients').innerHTML = pastPatients.length
+    ? `<ul class="doctor-patient-list">${pastPatients.map(({ patient, latestRecord, visitCount }) => `<li><div><strong>${patient.name}</strong><span>${latestRecord.title} · ${dateFromKey(latestRecord.date).toLocaleDateString(undefined, { dateStyle: 'medium' })}</span><small>${visitCount} visit${visitCount === 1 ? '' : 's'} with this doctor</small></div><button class="row-action" type="button" data-patient-id="${patient.id}">View record</button></li>`).join('')}</ul>`
+    : '<p class="empty-search">No past patients yet.</p>';
+}
+
+function showMedicalRecords() {
+  showContentView('medical-records-view');
+  renderMedicalRecords();
+}
+
+function renderMedicalRecords() {
+  const searchTerm = document.querySelector('#medical-record-search').value.trim().toLowerCase();
+  const records = patients.flatMap((patient) => patient.history.map((record) => ({ patient, record })))
+    .filter(({ patient, record }) => `${patient.name} ${patient.id} ${record.title} ${record.doctor} ${record.notes}`.toLowerCase().includes(searchTerm))
+    .sort((a, b) => b.record.date.localeCompare(a.record.date));
+  document.querySelector('#medical-record-rows').innerHTML = records.map(({ patient, record }) => `
+    <tr>
+      <td>${dateFromKey(record.date).toLocaleDateString(undefined, { dateStyle: 'medium' })}</td>
+      <td><button class="patient-open-button" type="button" data-patient-id="${patient.id}">${patient.name}</button><small class="record-patient-id">${patient.id}</small></td>
+      <td><strong>${record.title}</strong><small class="record-notes">${record.notes}</small></td>
+      <td>${record.doctor}</td>
+      <td><button class="row-action" type="button" data-patient-id="${patient.id}">Open chart →</button></td>
+    </tr>`).join('');
+  document.querySelector('#empty-record-search').hidden = records.length > 0;
 }
 
 function availableSlots(doctorId, dateKey) {
@@ -330,12 +469,14 @@ function renderAvailableSlots() {
   document.querySelector('#appointment-form-error').hidden = true;
 }
 
-function openAppointmentDialog(patientId) {
+function openAppointmentDialog(patientId, doctorId, dateKey) {
   const dateInput = document.querySelector('#appointment-date');
   const todayKey = localDateKey(new Date());
   dateInput.min = todayKey;
-  dateInput.value = localDateKey(selectedDate) >= todayKey ? localDateKey(selectedDate) : todayKey;
+  const requestedDate = dateKey || localDateKey(selectedDate);
+  dateInput.value = requestedDate >= todayKey ? requestedDate : todayKey;
   if (patientId) document.querySelector('#appointment-patient').value = patientId;
+  if (doctorId) document.querySelector('#appointment-doctor').value = doctorId;
   renderAvailableSlots();
   appointmentDialog.showModal();
 }
@@ -400,21 +541,53 @@ document.querySelector('#calendar-doctor-filter').addEventListener('change', (ev
 });
 document.querySelector('#patient-search').addEventListener('input', () => renderPatients());
 document.querySelector('#patient-status-filter').addEventListener('change', () => renderPatients());
+document.querySelector('#overview-nav').addEventListener('click', (event) => {
+  event.preventDefault();
+  showDashboardContent();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.querySelector('#patients-nav').addEventListener('click', (event) => {
+  event.preventDefault();
+  showDashboardContent();
+  document.querySelector('#patients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.querySelector('#appointments-nav').addEventListener('click', (event) => {
+  event.preventDefault();
+  showDashboardContent();
+  document.querySelector('#appointments').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 document.querySelector('#patient-rows').addEventListener('click', (event) => {
   const recordButton = event.target.closest?.('button[data-patient-id]');
   if (recordButton) showPatientRecord(recordButton.dataset.patientId);
 });
 document.querySelector('#medical-records-nav').addEventListener('click', (event) => {
   event.preventDefault();
-  showDashboardContent();
-  document.querySelector('#patients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showMedicalRecords();
 });
+document.querySelector('#doctors-nav').addEventListener('click', (event) => {
+  event.preventDefault();
+  showDoctorDirectory();
+});
+document.querySelector('#doctor-card-grid').addEventListener('click', (event) => {
+  const doctorButton = event.target.closest?.('[data-doctor-id]');
+  if (doctorButton) showDoctorDetail(doctorButton.dataset.doctorId);
+});
+document.querySelector('#doctor-detail-content').addEventListener('click', (event) => {
+  const patientButton = event.target.closest?.('[data-patient-id]');
+  if (patientButton) showPatientRecord(patientButton.dataset.patientId);
+});
+document.querySelector('#medical-record-rows').addEventListener('click', (event) => {
+  const patientButton = event.target.closest?.('[data-patient-id]');
+  if (patientButton) showPatientRecord(patientButton.dataset.patientId);
+});
+document.querySelector('#medical-record-search').addEventListener('input', renderMedicalRecords);
 document.querySelector('#new-appointment').addEventListener('click', () => openAppointmentDialog());
 document.querySelector('#appointment-doctor').addEventListener('change', renderAvailableSlots);
 document.querySelector('#appointment-date').addEventListener('change', renderAvailableSlots);
 document.querySelector('#close-appointment-dialog').addEventListener('click', () => appointmentDialog.close());
 document.querySelector('#cancel-appointment').addEventListener('click', () => appointmentDialog.close());
-document.querySelector('#back-to-dashboard').addEventListener('click', showDashboardContent);
+document.querySelector('#back-to-dashboard').addEventListener('click', () => showContentView(returnViewId));
+document.querySelector('#back-to-doctors').addEventListener('click', showDoctorDirectory);
 document.querySelector('#view-all').addEventListener('click', () => {
   document.querySelector('#calendar').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
@@ -457,6 +630,10 @@ document.querySelector('#appointment-form').addEventListener('submit', (event) =
   appointmentDialog.close();
   renderAppointments();
   renderCalendar();
+  if (selectedDoctorId === doctor.id) {
+    selectedDoctorDate = dateKey;
+    renderDoctorDay();
+  }
   if (selectedPatientId) showPatientRecord(selectedPatientId);
   const appointmentDate = date.toLocaleDateString(undefined, { dateStyle: 'medium' });
   showAppNotice(
